@@ -92,7 +92,7 @@ export default {
 					return
 				}
 
-				this.player = createPlayer(this.$refs.stage, {
+				const playerOpts = {
 					controls: 'full',
 					// Transcoding uses the bundled same-origin core by default (or the admin's
 					// external URLs when opted in); resolveFfmpeg() picks between them.
@@ -112,7 +112,12 @@ export default {
 						this.statusMessage = 'Error: ' + err.message
 						this.$emit('error', err)
 					},
-				})
+				}
+
+				// Bottom-right watermark.
+				playerOpts.watermark = { text: 'MKV Player' }
+
+				this.player = createPlayer(this.$refs.stage, playerOpts)
 
 				// The Viewer hands us `source`: a same-origin URL to the file, so the player's
 				// ranged fetch is authenticated by the session cookie (see resolveSource).
