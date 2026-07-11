@@ -114,9 +114,6 @@ export default {
 					},
 				}
 
-				// Bottom-right watermark.
-				playerOpts.watermark = { text: 'matroska.js', href: 'https://github.com/davidprojekt/matroska.js' }
-
 				this.player = createPlayer(this.$refs.stage, playerOpts)
 
 				// The Viewer hands us `source`: a same-origin URL to the file, so the player's
