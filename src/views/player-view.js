@@ -115,7 +115,7 @@ export default {
 				}
 
 				// Bottom-right watermark.
-				playerOpts.watermark = { text: 'MKV Player' }
+				playerOpts.watermark = { text: 'matroska.js', href: 'https://github.com/davidprojekt/matroska.js' }
 
 				this.player = createPlayer(this.$refs.stage, playerOpts)
 
