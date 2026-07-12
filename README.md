@@ -74,7 +74,7 @@ npm run deploy         # build:app → setup:ffmpeg (copies the core into ffmpeg
 
 If the core hasn't been built, `deploy` still works but transcoding is disabled until it exists.
 
-**TrueHD/MLP, DTS-HD and HE-AAC** are not included. To support
+**MLP, DTS-HD and HE-AAC** are not included. To support
 them, build a fuller ffmpeg.wasm yourself (`FFMPEG_PROFILE=full` — see the ffmpeg-core README in
 `@matroska-js/player`) and point the app at it:
 *Administration → MKV Player → **Advanced: load ffmpeg.wasm from an external server*** + the

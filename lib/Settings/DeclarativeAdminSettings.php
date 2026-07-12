@@ -35,7 +35,7 @@ class DeclarativeAdminSettings implements IDeclarativeSettingsForm {
 				. 'cannot play natively (Vorbis, AC-3, E-AC-3, DTS core, …) are transcoded — to '
 				. 'AAC-LC or Opus — with an audio-only ffmpeg.wasm that ships with this app and is '
 				. 'served from your own server: no external requests. It is LGPL (AGPL-compatible). '
-				. 'TrueHD/DTS-HD/HE-AAC are not included; to add '
+				. 'MLP/DTS-HD/HE-AAC are not included; to add '
 				. 'them, build a fuller ffmpeg.wasm yourself and enable the advanced option below '
 				. '(see the app README).'
 			),
