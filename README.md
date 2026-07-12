@@ -3,14 +3,14 @@
 Plays Matroska `.mkv` / `.mka` files directly in Nextcloud's built-in **Viewer** — in-browser,
 offline, with no server-side transcoding. The player itself (WASM MKV→fMP4 remux + MSE + video.js
 controls, libass/PGS subtitles, optional ffmpeg.wasm audio transcoding, corner watermark) is the
-`mkv-player-ui` library (`../player-lib`); this app wraps it in a Viewer handler, bundles an
+`@matroska-js/player` library (`../player-lib`); this app wraps it in a Viewer handler, bundles an
 audio-only ffmpeg.wasm core served from the instance, and adds admin settings.
 
 ## Build
 
 ```sh
 npm install
-npm run deploy      # = build:app (Vite) + setup:ffmpeg (copy the core) + assemble (stage deploy/mkvplayer)
+npm run deploy      # = build:app (Vite) + setup:ffmpeg (copy the core) + assemble (stage deploy/matroskaplayer)
 ```
 
 `npm run build` additionally rebuilds the Rust `mkv-player` WASM first; use it when that changed.
@@ -18,7 +18,7 @@ npm run deploy      # = build:app (Vite) + setup:ffmpeg (copy the core) + assemb
 The Vite build uses `@nextcloud/vite-config` with two required overrides for this wasm/worker
 library (see `vite.config.js`): `nodePolyfills:false` and a relative `renderBuiltUrl` (so the
 jassub/ffmpeg workers don't reference `window.OC`, which doesn't exist in a Worker). It emits
-one JS entry, `mkvplayer-main` (the Viewer handler). Output lands in the app root — `js/` (entries), `dist/` (wasm), `assets/`
+one JS entry, `matroskaplayer-main` (the Viewer handler). Output lands in the app root — `js/` (entries), `dist/` (wasm), `assets/`
 (workers), `css/`.
 
 ## Local dev instance (podman)
@@ -33,7 +33,7 @@ bash dev/sync.sh              # copy the staged app in + enable it
 Re-run `npm run deploy && bash dev/sync.sh` after **any** change, then **hard-reload** the browser.
 Two gotchas that look like "my change didn't apply":
 
-- `dev/sync.sh` copies from `deploy/mkvplayer/`, which only `npm run assemble` (part of `deploy`)
+- `dev/sync.sh` copies from `deploy/matroskaplayer/`, which only `npm run assemble` (part of `deploy`)
   refreshes. Running `build:app` alone updates the app root but not `deploy/`, so always run the
   full `deploy` before syncing.
 - The app version is unchanged between builds, so Nextcloud's asset cache-buster (`?v=…`) stays the
