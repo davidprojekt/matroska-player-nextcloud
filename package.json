@@ -10,10 +10,11 @@
     "clean": "rm -rf js css dist assets",
     "build": "npm run build:app",
     "build:app": "npm run clean && vite build",
-    "build:ffmpeg": "bash node_modules/@matroska-js/player/ffmpeg-core/build.sh",
-    "setup:ffmpeg": "FFMPEG_OUT_DIR=ffmpeg node node_modules/@matroska-js/player/scripts/setup-ffmpeg-core.mjs",
+    "build:ffmpeg": "bash scripts/build-ffmpeg.sh",
+    "setup:ffmpeg": "FFMPEG_PROFILE=nextcloud-audio FFMPEG_OUT_DIR=ffmpeg node node_modules/@matroska-js/player/scripts/setup-ffmpeg-core.mjs",
+    "verify:ffmpeg": "FFMPEG_PROFILE=nextcloud-audio FFMPEG_OUT_DIR=ffmpeg node scripts/verify-core.mjs",
     "assemble": "bash scripts/assemble.sh",
-    "deploy": "npm run build:app && npm run setup:ffmpeg && npm run assemble"
+    "deploy": "npm run build:app && npm run setup:ffmpeg && npm run verify:ffmpeg && npm run assemble"
   },
   "dependencies": {
     "@matroska-js/player": "^0.1.0"
