@@ -28,14 +28,16 @@ already decode:
 - **HEVC / H.265, VP9, AV1** — only where the browser and OS support them (varies by device; HEVC
   in particular is limited outside Safari and hardware-accelerated Edge/Chrome).
 
-Video in a codec your browser cannot decode will not play — the app does not convert video.
+Video in a codec your browser cannot decode will not play — the app does not convert video. It
+contains no video decoder or encoder: the compressed video is passed through untouched and decoded
+by your browser.
 
-**Audio** is more flexible. Browser-native tracks play directly, and several non-native codecs
-(**Vorbis, AC-3, E-AC-3, DTS core**) are transcoded in the browser to AAC-LC or Opus using an
+**Audio** is more flexible. Tracks your browser can play are passed through as they are. Vorbis,
+AC-3, FLAC, ALAC, WavPack, TTA and PCM are converted in the browser to AAC-LC or Opus by an
 audio-only ffmpeg.wasm core that ships with the app and is served from your own server (fully
-offline). **Not supported out of the box:** MLP, DTS-HD and HE-AAC.
-An administrator can point the app at a self-built, fuller ffmpeg.wasm
-build to add them (note: that makes each viewer's browser contact the configured host).
+offline). **Not included:** E-AC-3, DTS and TrueHD. Unless your browser can play such a track
+itself, the file currently does not play. An administrator can point the app at a self-built
+ffmpeg.wasm with more codecs (note: that makes each viewer's browser contact the configured host).
 
 **Watermark**
 
@@ -43,9 +45,9 @@ The player shows a small watermark in the corner of the video.
 
 **Privacy**
 
-By default the app makes no external network requests: playback and audio transcoding happen
-locally. The only exception is the optional, admin-enabled external
-ffmpeg.wasm source described above.
+By default the app makes no external network requests: playback and audio conversion happen
+locally. The only exception is the optional, admin-enabled external ffmpeg.wasm source described
+above.
 
 **Note:** `.mka` (Matroska audio) is not enabled by default — Nextcloud has no built-in MIME
 mapping for it. The handler already registers `audio/x-matroska`, so an administrator can enable

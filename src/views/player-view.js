@@ -20,7 +20,7 @@ function loadConfig() {
 
 /**
  * Where to load the ffmpeg core from: the admin's external URLs if opted in, otherwise the
- * audio-only core bundled with the app and served same-origin (offline).
+ * LGPL audio-only core bundled with the app and served same-origin (offline).
  */
 function resolveFfmpeg(config) {
 	if (config.external && config.external.coreURL && config.external.wasmURL) {

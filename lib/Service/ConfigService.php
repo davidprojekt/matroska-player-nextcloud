@@ -9,7 +9,8 @@ use OCP\AppFramework\Services\IAppConfig;
 /**
  * Reads/writes the app's admin configuration and shapes it for the frontend.
  *
- * The app bundles an audio-only ffmpeg.wasm core and serves it same-origin (offline,
+ * The app bundles an LGPL, audio-only ffmpeg.wasm core (built from
+ * ffmpeg-profiles/nextcloud-audio.env) and serves it same-origin (offline,
  * no external calls) — that's the default. Transcoding audio the browser can't play natively is on
  * by default and uses that bundled core. An admin can optionally opt in to loading ffmpeg from an
  * external server (e.g. a self-hosted fuller build); only then are the core/wasm URLs used.

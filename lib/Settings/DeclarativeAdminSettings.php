@@ -11,8 +11,9 @@ use OCP\Settings\DeclarativeSettingsTypes;
 use OCP\Settings\IDeclarativeSettingsForm;
 
 /**
- * Admin settings for the optional ffmpeg.wasm audio transcoder. No ffmpeg core ships with the
- * app, so an administrator points these at an ffmpeg.wasm build (ESM single-thread core + wasm).
+ * Admin settings for the in-browser ffmpeg.wasm audio transcoder. The app bundles an audio-only
+ * core and serves it same-origin; an administrator can opt in to an external build instead (ESM
+ * single-thread core + wasm URLs).
  * Declarative form: Nextcloud renders the UI and stores the values in appconfig under the field
  * ids — the same keys ConfigService reads (see ConfigService::KEY_*).
  */
@@ -31,12 +32,13 @@ class DeclarativeAdminSettings implements IDeclarativeSettingsForm {
 			'storage_type' => DeclarativeSettingsTypes::STORAGE_TYPE_INTERNAL,
 			'title' => $this->l->t('In-browser audio transcoding (ffmpeg.wasm)'),
 			'description' => $this->l->t(
-				'Matroska video always plays via in-browser remuxing. Audio codecs the browser '
-				. 'cannot play natively (Vorbis, AC-3, E-AC-3, DTS core, …) are transcoded — to '
-				. 'AAC-LC or Opus — with an audio-only ffmpeg.wasm that ships with this app and is '
-				. 'served from your own server: no external requests. It is LGPL (AGPL-compatible). '
-				. 'MLP/DTS-HD/HE-AAC are not included; to add '
-				. 'them, build a fuller ffmpeg.wasm yourself and enable the advanced option below '
+				'Matroska video always plays via in-browser remuxing; this app never decodes or '
+				. 'encodes video. Audio codecs the browser cannot play natively (Vorbis, AC-3, FLAC, '
+				. 'ALAC, PCM, …) are transcoded to AAC-LC or Opus with an audio-only ffmpeg.wasm that '
+				. 'ships with this app and is served from your own server: no external requests. It '
+				. 'is LGPL (AGPL-compatible). E-AC-3, DTS and TrueHD are not included; unless the '
+				. 'browser can play such a track itself, the file currently does not play. To add '
+				. 'codecs, build a fuller ffmpeg.wasm yourself and enable the advanced option below '
 				. '(see the app README).'
 			),
 			'fields' => [
