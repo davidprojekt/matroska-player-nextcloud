@@ -24,19 +24,18 @@ Viewer and adds admin settings.
 
 ## Installation
 
-The app is not in the Nextcloud App Store yet. To try it, build it from source (needs Node.js; the
-optional audio converter also needs podman or docker buildx):
+Install **MKV Player** from the Nextcloud App Store: open *Apps* in Nextcloud, find it under
+*Multimedia* and click *Download and enable*. Or on the command line:
 
 ```sh
-git clone https://github.com/davidprojekt/matroska-player-nextcloud.git
-cd matroska-player-nextcloud
-npm ci
-npm run build:ffmpeg   # optional: the bundled audio converter, slow the first time
-npm run deploy
+occ app:install matroskaplayer
 ```
 
-Copy `deploy/matroskaplayer/` into your Nextcloud's apps directory (e.g. `custom_apps/`) and enable
-it with `occ app:enable matroskaplayer`. More on the build: [DEVELOPMENT.md](DEVELOPMENT.md).
+To install it by hand, download `matroskaplayer-<version>.tar.gz` from the
+[releases page](https://github.com/davidprojekt/matroska-player-nextcloud/releases), extract it into
+your apps directory (e.g. `custom_apps/`) and run `occ app:enable matroskaplayer`.
+
+To build it from source, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## What plays
 
@@ -60,8 +59,8 @@ The converter is entirely optional:
 
 - **Turn it off** under *Administration → MKV Player*. ffmpeg.wasm is then never loaded, and only
   audio the browser supports itself has sound.
-- **Leave it out of the build** by skipping `npm run build:ffmpeg`. Audio that needs converting then
-  has no sound, and the player says so.
+- **Leave it out** when building from source, by skipping `npm run build:ffmpeg`. Audio that needs
+  converting then has no sound, and the player says so.
 - **Replace it with your own build**, for example one with more codecs (see below).
 
 ### Using your own ffmpeg.wasm build
