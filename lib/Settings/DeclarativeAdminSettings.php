@@ -14,8 +14,8 @@ use OCP\Settings\IDeclarativeSettingsForm;
  * Admin settings for the in-browser ffmpeg.wasm audio transcoder. The app bundles an audio-only
  * core and serves it same-origin; an administrator can opt in to an external build instead (ESM
  * single-thread core + wasm URLs).
- * Declarative form: Nextcloud renders the UI and stores the values in appconfig under the field
- * ids — the same keys ConfigService reads (see ConfigService::KEY_*).
+ * Declarative form: Nextcloud renders the UI; DeclarativeSettingsListener reads and stores the
+ * values via ConfigService, under the field ids (see ConfigService::KEY_*).
  */
 class DeclarativeAdminSettings implements IDeclarativeSettingsForm {
 	public function __construct(
@@ -29,7 +29,7 @@ class DeclarativeAdminSettings implements IDeclarativeSettingsForm {
 			'priority' => 50,
 			'section_type' => DeclarativeSettingsTypes::SECTION_TYPE_ADMIN,
 			'section_id' => Application::APP_ID,
-			'storage_type' => DeclarativeSettingsTypes::STORAGE_TYPE_INTERNAL,
+			'storage_type' => DeclarativeSettingsTypes::STORAGE_TYPE_EXTERNAL,
 			'title' => $this->l->t('In-browser audio transcoding (ffmpeg.wasm)'),
 			'description' => $this->l->t(
 				'Matroska video always plays via in-browser remuxing; this app never decodes or '

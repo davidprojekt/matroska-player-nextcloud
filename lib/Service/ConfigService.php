@@ -64,6 +64,39 @@ class ConfigService {
 	}
 
 	/**
+	 * Current value of an admin-form field (the field id is the config key), typed as the form
+	 * expects it: bool for checkboxes, string for URLs. Null for an id this app doesn't own.
+	 */
+	public function getFormValue(string $key): bool|string|null {
+		return match ($key) {
+			self::KEY_TRANSCODE => $this->isTranscodeEnabled(),
+			self::KEY_DEBUG => $this->isDebugEnabled(),
+			self::KEY_EXTERNAL => $this->isExternal(),
+			self::KEY_CORE_URL => $this->getCoreUrl(),
+			self::KEY_WASM_URL => $this->getWasmUrl(),
+			default => null,
+		};
+	}
+
+	/**
+	 * Store a value submitted by an admin form. Checkboxes arrive as 0/1 (or true/false) and are
+	 * stored as booleans; URLs are stored as trimmed strings. Unknown ids are ignored.
+	 */
+	public function setFormValue(string $key, mixed $value): void {
+		switch ($key) {
+			case self::KEY_TRANSCODE:
+			case self::KEY_DEBUG:
+			case self::KEY_EXTERNAL:
+				$this->appConfig->setAppValueBool($key, filter_var($value, FILTER_VALIDATE_BOOLEAN));
+				break;
+			case self::KEY_CORE_URL:
+			case self::KEY_WASM_URL:
+				$this->appConfig->setAppValueString($key, is_scalar($value) ? trim((string)$value) : '');
+				break;
+		}
+	}
+
+	/**
 	 * The shape consumed by the frontend (the Viewer component), via initial state. When `external`
 	 * is null the frontend uses the bundled same-origin core (URL built client-side).
 	 *
