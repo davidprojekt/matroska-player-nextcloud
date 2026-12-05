@@ -1,7 +1,8 @@
 # Development
 
-How the app is built, how the bundled ffmpeg.wasm is made and checked, and how to run a local
-Nextcloud for testing. For what the app does and how to use it, see the [README](README.md).
+How the app is built, how the bundled ffmpeg.wasm is made and checked, how to run a local
+Nextcloud for testing, and how releases are made. For what the app does and how to use it, see the
+[README](README.md).
 
 ## How it fits together
 
@@ -48,6 +49,7 @@ npm run deploy
 | `npm run verify:ffmpeg` | Check the built core (see below) |
 | `npm run assemble` | Stage the deployable app in `deploy/matroskaplayer/` (no `node_modules`) |
 | `npm run deploy` | `build:app` → `setup:ffmpeg` → `verify:ffmpeg` → `assemble` |
+| `npm run release` | Build, sign and pack a release (see [Releasing](#releasing)) |
 
 `vite.config.js` uses `@nextcloud/vite-config` with two overrides the player library needs:
 `nodePolyfills: false` (the polyfill plugin breaks the remuxer's wasm glue) and a relative
@@ -133,3 +135,35 @@ run. `dev/php-dev.ini` makes PHP pick up synced code changes immediately.
 with headless Chromium (`playwright-core`, system `/usr/bin/chromium`).
 
 Stop the instance with `podman-compose down`; add `-v` to delete its data as well.
+
+## Releasing
+
+Releases are signed with the app's certificate from Nextcloud, expected at
+`~/.nextcloud/certificates/matroskaplayer.key` and `.crt` (see Nextcloud's
+[code signing documentation](https://docs.nextcloud.com/server/latest/developer_manual/app_publishing_maintenance/code_signing.html)).
+
+1. Set the new version in `appinfo/info.xml` and `package.json`, add a section for it to
+   `CHANGELOG.md`, and commit.
+2. Start the dev container (`podman-compose up -d`) and run:
+
+   ```sh
+   npm run release
+   ```
+
+   It builds the app with the strict core check (`VERIFY_CORE=strict`), signs the code with the
+   container's `occ integrity:sign-app`, packs `release/matroskaplayer-<version>.tar.gz`, signs the
+   archive, and checks the packed app with `occ integrity:check-app`. Set `MATROSKAPLAYER_KEY` and
+   `MATROSKAPLAYER_CERT` if the key and certificate are somewhere else.
+3. Follow the steps it prints: tag and push, create the GitHub release with the tarball attached,
+   then add the release on the [App Store](https://apps.nextcloud.com/developer/apps/releases/new)
+   with the tarball's download URL and the contents of the `.sig` file.
+
+The App Store takes the release notes from the `CHANGELOG.md` inside the tarball.
+
+Before its first release, the app has to be registered once at
+[apps.nextcloud.com/developer/apps/new](https://apps.nextcloud.com/developer/apps/new) with the
+certificate and a signature of the app id:
+
+```sh
+echo -n "matroskaplayer" | openssl dgst -sha512 -sign ~/.nextcloud/certificates/matroskaplayer.key | openssl base64
+```

@@ -14,7 +14,8 @@
     "setup:ffmpeg": "FFMPEG_PROFILE=nextcloud-audio FFMPEG_OUT_DIR=ffmpeg node node_modules/@matroska-js/player/scripts/setup-ffmpeg-core.mjs",
     "verify:ffmpeg": "FFMPEG_PROFILE=nextcloud-audio FFMPEG_OUT_DIR=ffmpeg node scripts/verify-core.mjs",
     "assemble": "bash scripts/assemble.sh",
-    "deploy": "npm run build:app && npm run setup:ffmpeg && npm run verify:ffmpeg && npm run assemble"
+    "deploy": "npm run build:app && npm run setup:ffmpeg && npm run verify:ffmpeg && npm run assemble",
+    "release": "bash scripts/release.sh"
   },
   "dependencies": {
     "@matroska-js/player": "^0.1.4"

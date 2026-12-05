@@ -10,3 +10,5 @@
 # Staged deployable app for the dev container (scripts/assemble.sh).
 /deploy
 *.tsbuildinfo
+# Release packages (scripts/release.sh).
+/release
