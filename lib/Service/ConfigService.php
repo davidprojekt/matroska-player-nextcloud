@@ -21,8 +21,10 @@ class ConfigService {
 	public const KEY_EXTERNAL = 'ffmpeg_external';
 	public const KEY_CORE_URL = 'ffmpeg_core_url';
 	public const KEY_WASM_URL = 'ffmpeg_wasm_url';
+	public const KEY_WATERMARK = 'watermark_enabled';
 
 	public const DEFAULT_TRANSCODE = true;
+	public const DEFAULT_WATERMARK = true;
 
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -35,6 +37,11 @@ class ConfigService {
 
 	public function isDebugEnabled(): bool {
 		return $this->appConfig->getAppValueBool(self::KEY_DEBUG, false);
+	}
+
+	/** Whether the player shows its corner watermark. On by default; an admin can turn it off. */
+	public function isWatermarkEnabled(): bool {
+		return $this->appConfig->getAppValueBool(self::KEY_WATERMARK, self::DEFAULT_WATERMARK);
 	}
 
 	/** Whether to load ffmpeg from an external server instead of the bundled same-origin core. */
@@ -72,6 +79,7 @@ class ConfigService {
 			self::KEY_TRANSCODE => $this->isTranscodeEnabled(),
 			self::KEY_DEBUG => $this->isDebugEnabled(),
 			self::KEY_EXTERNAL => $this->isExternal(),
+			self::KEY_WATERMARK => $this->isWatermarkEnabled(),
 			self::KEY_CORE_URL => $this->getCoreUrl(),
 			self::KEY_WASM_URL => $this->getWasmUrl(),
 			default => null,
@@ -87,6 +95,7 @@ class ConfigService {
 			case self::KEY_TRANSCODE:
 			case self::KEY_DEBUG:
 			case self::KEY_EXTERNAL:
+			case self::KEY_WATERMARK:
 				$this->appConfig->setAppValueBool($key, filter_var($value, FILTER_VALIDATE_BOOLEAN));
 				break;
 			case self::KEY_CORE_URL:
@@ -100,13 +109,14 @@ class ConfigService {
 	 * The shape consumed by the frontend (the Viewer component), via initial state. When `external`
 	 * is null the frontend uses the bundled same-origin core (URL built client-side).
 	 *
-	 * @return array{transcodeEnabled: bool, debug: bool, external: ?array{coreURL: string, wasmURL: string}}
+	 * @return array{transcodeEnabled: bool, debug: bool, external: ?array{coreURL: string, wasmURL: string}, watermark: bool}
 	 */
 	public function getFrontendConfig(): array {
 		return [
 			'transcodeEnabled' => $this->isTranscodeEnabled(),
 			'debug' => $this->isDebugEnabled(),
 			'external' => $this->getExternalUrls(),
+			'watermark' => $this->isWatermarkEnabled(),
 		];
 	}
 }

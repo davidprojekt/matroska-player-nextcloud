@@ -9,7 +9,7 @@
 import { loadState } from '@nextcloud/initial-state'
 import { generateFilePath } from '@nextcloud/router'
 
-/** Read the app config seeded via initial state (transcode/debug/external flags). */
+/** Read the app config seeded via initial state (transcode/debug/external/watermark flags). */
 function loadConfig() {
 	try {
 		return loadState('matroskaplayer', 'config') || {}
@@ -112,6 +112,14 @@ export default {
 						this.statusMessage = 'Error: ' + err.message
 						this.$emit('error', err)
 					},
+				}
+
+				// The library shows its bottom-right watermark by default. If the admin turned it
+				// off, `embedderValidatedLicense` is the library's switch for an embedding app to
+				// drop the default; with no `watermark` option of our own, none is shown. A missing
+				// flag (older initial state) keeps the watermark.
+				if (cfg.watermark === false) {
+					playerOpts.embedderValidatedLicense = true
 				}
 
 				this.player = createPlayer(this.$refs.stage, playerOpts)

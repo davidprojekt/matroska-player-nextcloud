@@ -41,7 +41,8 @@ ffmpeg.wasm with more codecs (note: that makes each viewer's browser contact the
 
 **Watermark**
 
-The player shows a small watermark in the corner of the video.
+The player shows a small watermark in the corner of the video. Administrators can turn it off in
+the app's settings.
 
 **Privacy**
 

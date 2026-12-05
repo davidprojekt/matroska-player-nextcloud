@@ -10,6 +10,7 @@ use OCA\MkvPlayer\Listener\CspListener;
 use OCA\MkvPlayer\Listener\DeclarativeSettingsListener;
 use OCA\MkvPlayer\Listener\LoadViewerListener;
 use OCA\MkvPlayer\Settings\DeclarativeAdminSettings;
+use OCA\MkvPlayer\Settings\PlayerAdminSettings;
 use OCA\Viewer\Event\LoadViewer;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -38,10 +39,12 @@ class Application extends App implements IBootstrap {
 		// Relax the CSP so the player's WASM + module workers (mkv-player, jassub, ffmpeg) run.
 		$context->registerEventListener(AddContentSecurityPolicyEvent::class, CspListener::class);
 
-		// Admin settings for the optional ffmpeg.wasm transcoder. The section is declared in
-		// info.xml and Nextcloud renders the form. Values are read and stored by the app itself
-		// (external storage), so each keeps its type: Nextcloud's internal storage saves admin
-		// values as strings, and Nextcloud 34 rejects the 0/1 a checkbox sends.
+		// Admin settings: general player options (watermark) and the ffmpeg.wasm transcoder. The
+		// section is declared in info.xml and Nextcloud renders the forms. Values are read and
+		// stored by the app itself (external storage), so each keeps its type: Nextcloud's
+		// internal storage saves admin values as strings, and Nextcloud 34 rejects the 0/1 a
+		// checkbox sends.
+		$context->registerDeclarativeSettings(PlayerAdminSettings::class);
 		$context->registerDeclarativeSettings(DeclarativeAdminSettings::class);
 		$context->registerEventListener(DeclarativeSettingsGetValueEvent::class, DeclarativeSettingsListener::class);
 		$context->registerEventListener(DeclarativeSettingsSetValueEvent::class, DeclarativeSettingsListener::class);
