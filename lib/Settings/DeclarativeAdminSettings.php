@@ -30,56 +30,50 @@ class DeclarativeAdminSettings implements IDeclarativeSettingsForm {
 			'section_type' => DeclarativeSettingsTypes::SECTION_TYPE_ADMIN,
 			'section_id' => Application::APP_ID,
 			'storage_type' => DeclarativeSettingsTypes::STORAGE_TYPE_EXTERNAL,
-			'title' => $this->l->t('In-browser audio transcoding (ffmpeg.wasm)'),
+			'title' => $this->l->t('Audio conversion (ffmpeg.wasm)'),
 			'description' => $this->l->t(
-				'Matroska video always plays via in-browser remuxing; this app never decodes or '
-				. 'encodes video. Audio codecs the browser cannot play natively (Vorbis, AC-3, FLAC, '
-				. 'ALAC, PCM, …) are transcoded to AAC-LC or Opus with an audio-only ffmpeg.wasm that '
-				. 'ships with this app and is served from your own server: no external requests. It '
-				. 'is LGPL (AGPL-compatible). E-AC-3, DTS and TrueHD are not included; unless the '
-				. 'browser can play such a track itself, the file currently does not play. To add '
-				. 'codecs, build a fuller ffmpeg.wasm yourself and enable the advanced option below '
-				. '(see the app README).'
+				'Audio the browser can\'t play itself (e.g. Vorbis, AC-3, FLAC) is converted to AAC or '
+				. 'Opus in the browser with ffmpeg.wasm. The app ships an ffmpeg.wasm without E-AC-3, DTS '
+				. 'and TrueHD and serves it from this server. Conversion is optional, and you can use your '
+				. 'own ffmpeg.wasm build instead.'
 			),
 			'fields' => [
 				[
 					'id' => ConfigService::KEY_TRANSCODE,
-					'title' => $this->l->t('Enable audio transcoding'),
-					'description' => $this->l->t('Uses the bundled audio-only core, served from this server.'),
+					'title' => $this->l->t('Convert audio the browser can\'t play'),
+					'description' => $this->l->t('On by default. When off, ffmpeg.wasm is never loaded and only audio the browser supports itself has sound.'),
 					'type' => DeclarativeSettingsTypes::CHECKBOX,
 					'default' => ConfigService::DEFAULT_TRANSCODE,
 				],
 				[
 					'id' => ConfigService::KEY_DEBUG,
 					'title' => $this->l->t('Show debug status overlay'),
-					'description' => $this->l->t('Overlays loading/status/error messages on the player. Off by default.'),
+					'description' => $this->l->t('Shows loading and error messages over the player, for troubleshooting. Off by default.'),
 					'type' => DeclarativeSettingsTypes::CHECKBOX,
 					'default' => false,
 				],
 				[
 					'id' => ConfigService::KEY_EXTERNAL,
-					'title' => $this->l->t('Advanced: load ffmpeg.wasm from an external server'),
+					'title' => $this->l->t('Use your own ffmpeg.wasm build'),
 					'description' => $this->l->t(
-						'Off by default. When on, the ffmpeg core is fetched from the URLs below instead '
-						. 'of the bundled one. PRIVACY: this makes each viewer\'s browser contact that '
-						. 'third-party server (exposing their IP address and that they are watching a '
-						. 'video); the bundled default is fully offline. Only enable it for a build you '
-						. 'trust.'
+						'Loads ffmpeg.wasm from the two URLs below instead of the bundled one, e.g. a build '
+						. 'with more codecs (see the app README). If they point to another server, each '
+						. 'viewer\'s browser contacts that server, which sees their IP address. Off by default.'
 					),
 					'type' => DeclarativeSettingsTypes::CHECKBOX,
 					'default' => false,
 				],
 				[
 					'id' => ConfigService::KEY_CORE_URL,
-					'title' => $this->l->t('External ffmpeg core URL (ffmpeg-core.js)'),
-					'description' => $this->l->t('Used only when the advanced external option above is on.'),
+					'title' => $this->l->t('ffmpeg core URL (ffmpeg-core.js)'),
+					'description' => $this->l->t('Used only when the option above is on.'),
 					'type' => DeclarativeSettingsTypes::URL,
 					'default' => '',
 					'placeholder' => 'https://example.com/ffmpeg/ffmpeg-core.js',
 				],
 				[
 					'id' => ConfigService::KEY_WASM_URL,
-					'title' => $this->l->t('External ffmpeg wasm URL (ffmpeg-core.wasm)'),
+					'title' => $this->l->t('ffmpeg wasm URL (ffmpeg-core.wasm)'),
 					'type' => DeclarativeSettingsTypes::URL,
 					'default' => '',
 					'placeholder' => 'https://example.com/ffmpeg/ffmpeg-core.wasm',

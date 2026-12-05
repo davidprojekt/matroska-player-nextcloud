@@ -5,55 +5,35 @@
     <name>MKV Player</name>
     <summary>Play Matroska (.mkv) video in the Viewer — in-browser, offline, no server transcoding.</summary>
     <description><![CDATA[
-Plays Matroska `.mkv` files right inside Nextcloud's built-in Viewer. Click a file and it plays
-in place — no download, no server-side conversion, no external services.
+Plays Matroska (.mkv) videos directly in Nextcloud's built-in Viewer. Click a file and it plays
+right there, without downloading it first and without any conversion on the server.
 
-**How it works**
+**What plays**
 
-Everything runs in the viewer's browser. The file is remuxed on the fly from Matroska to
-fragmented MP4 and played through Media Source Extensions (WebAssembly). Your server just serves
-the original file over HTTP range requests — it does no transcoding and stores nothing extra.
+- **Video:** H.264 plays in every browser. HEVC, VP9 and AV1 play where your browser and device
+  support them. The app does not convert video.
+- **Audio:** Audio your browser supports plays directly. Other formats (e.g. Vorbis, AC-3, FLAC)
+  are converted in the browser. E-AC-3, DTS and TrueHD are not converted: unless your browser
+  plays them itself, the player uses another audio track or plays the video without sound, and
+  shows a short notice.
+- **Subtitles:** ASS/SSA (with embedded fonts and styling) and PGS. Two tracks can be shown at
+  once.
 
-**Subtitles**
+**Audio conversion is optional**
 
-Text (SRT/WebVTT), ASS/SSA (rendered with libass, with embedded fonts and styling) and PGS image
-subtitles. Multiple tracks are supported, including two shown at once.
-
-**Codec support — please read**
-
-Because the **video is remuxed, not transcoded**, the video track must be one your browser can
-already decode:
-
-- **H.264 / AVC** — plays virtually everywhere.
-- **HEVC / H.265, VP9, AV1** — only where the browser and OS support them (varies by device; HEVC
-  in particular is limited outside Safari and hardware-accelerated Edge/Chrome).
-
-Video in a codec your browser cannot decode will not play — the app does not convert video. It
-contains no video decoder or encoder: the compressed video is passed through untouched and decoded
-by your browser.
-
-**Audio** is more flexible. Tracks your browser can play are passed through as they are. Vorbis,
-AC-3, FLAC, ALAC, WavPack, TTA and PCM are converted in the browser to AAC-LC or Opus by an
-audio-only ffmpeg.wasm core that ships with the app and is served from your own server (fully
-offline). **Not included:** E-AC-3, DTS and TrueHD. Unless your browser can play such a track
-itself, the file currently does not play. An administrator can point the app at a self-built
-ffmpeg.wasm with more codecs (note: that makes each viewer's browser contact the configured host).
-
-**Watermark**
-
-The player shows a small watermark in the corner of the video. Administrators can turn it off in
-the app's settings.
+Conversion uses ffmpeg.wasm. It ships with the app and is served from your own server. It is
+entirely optional: administrators can turn it off (then only audio the browser supports itself has
+sound) or replace it with their own ffmpeg.wasm build, for example one with more codecs.
 
 **Privacy**
 
-By default the app makes no external network requests: playback and audio conversion happen
-locally. The only exception is the optional, admin-enabled external ffmpeg.wasm source described
-above.
+Everything runs in the viewer's browser; your server only serves the file. The app makes no
+external requests, unless an administrator loads ffmpeg.wasm from another server.
 
-**Note:** `.mka` (Matroska audio) is not enabled by default — Nextcloud has no built-in MIME
-mapping for it. The handler already registers `audio/x-matroska`, so an administrator can enable
-`.mka` by adding that MIME mapping — but this is a video player, so audio-only playback is just a
-byproduct.
+**Settings**
+
+Under Administration → MKV Player, administrators can turn off the small watermark in the corner
+of the video and configure audio conversion.
     ]]></description>
     <version>0.1.0</version>
     <licence>agpl</licence>
