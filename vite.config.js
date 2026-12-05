@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 // workers, and a couple of force-bundled CJS deps. We inject those via createAppConfig's
 // `config` override so the Nextcloud build pipeline keeps them intact.
 
-// Build with the ffmpeg transcoder code path present; no core is bundled — an admin supplies
-// the core/wasm URLs at runtime (transcoding stays off until then).
+// Build with the ffmpeg transcoder code path present. The core itself is not part of this bundle:
+// it is served from the app's ffmpeg/ directory (or an admin-configured URL) and loaded at runtime.
 const overrides = defineConfig({
   worker: {
     // jassub + ffmpeg spawn `{type:'module'}` workers; emit workers as ESM so prod matches dev.

@@ -1,106 +1,126 @@
-# MKV Player — Nextcloud app
+# MKV Player for Nextcloud
 
-Plays Matroska `.mkv` / `.mka` files directly in Nextcloud's built-in **Viewer** — in-browser,
-offline, with no server-side transcoding. The player itself (WASM MKV→fMP4 remux + MSE + video.js
-controls, libass/PGS subtitles, optional ffmpeg.wasm audio transcoding, corner watermark) is the
-published [`@matroska-js/player`](https://www.npmjs.com/package/@matroska-js/player) library; this
-app wraps it in a Viewer handler, serves an audio-only ffmpeg.wasm core from the instance, and adds
-admin settings.
+Plays Matroska (`.mkv`) videos directly in Nextcloud's built-in Viewer. Click a file in Files or on
+a public share link and it plays right there: no download first, no conversion on the server. All
+the work happens in the viewer's browser; your server only serves the file.
 
-## Build
+The player itself is the [`@matroska-js/player`](https://www.npmjs.com/package/@matroska-js/player)
+library ([matroska.js](https://github.com/davidprojekt/matroska.js)); this app connects it to the
+Viewer and adds admin settings.
+
+## Features
+
+- Plays `.mkv` in the Viewer, in Files and on public share links
+- Audio track menu, with audio conversion in the browser where needed
+- Subtitles: ASS/SSA with embedded fonts and styling, and PGS; two tracks at once
+- Chapters: menu, markers on the timeline, previous/next buttons
+- Fullscreen and keyboard shortcuts
+
+## Requirements
+
+- Nextcloud 29 to 34 (developed and tested on 34)
+- A browser with Media Source Extensions: current Chrome, Edge, Firefox and Safari on desktop.
+  Safari on iPhone does not offer them.
+
+## Installation
+
+The app is not in the Nextcloud App Store yet. To try it, build it from source (needs Node.js; the
+optional audio converter also needs podman or docker buildx):
 
 ```sh
-npm install
-npm run deploy      # = build:app (Vite) + setup:ffmpeg (copy the core) + assemble (stage deploy/matroskaplayer)
-```
-
-The playback engine (the WASM remuxer and player UI) comes entirely from the `@matroska-js/player`
-npm package pulled in by `npm install` — there is no Rust/WASM build in this repo.
-
-The Vite build uses `@nextcloud/vite-config` with two required overrides for this wasm/worker
-library (see `vite.config.js`): `nodePolyfills:false` and a relative `renderBuiltUrl` (so the
-jassub/ffmpeg workers don't reference `window.OC`, which doesn't exist in a Worker). It emits
-one JS entry, `matroskaplayer-main` (the Viewer handler). Output lands in the app root — `js/` (entries), `dist/` (wasm),
-`assets/` (workers), `css/`.
-
-## Local dev instance (podman)
-
-```sh
+git clone https://github.com/davidprojekt/matroska-player-nextcloud.git
+cd matroska-player-nextcloud
+npm ci
+npm run build:ffmpeg   # optional: the bundled audio converter, slow the first time
 npm run deploy
-podman-compose up -d          # Nextcloud 34 + SQLite, auto-installs (~30s)
-bash dev/sync.sh              # copy the staged app in + enable it
-# → http://localhost:8080   (admin / admin)
 ```
 
-Re-run `npm run deploy && bash dev/sync.sh` after **any** change, then **hard-reload** the browser.
-Two gotchas that look like "my change didn't apply":
+Copy `deploy/matroskaplayer/` into your Nextcloud's apps directory (e.g. `custom_apps/`) and enable
+it with `occ app:enable matroskaplayer`. More on the build: [DEVELOPMENT.md](DEVELOPMENT.md).
 
-- `dev/sync.sh` copies from `deploy/matroskaplayer/`, which only `npm run assemble` (part of `deploy`)
-  refreshes. Running `build:app` alone updates the app root but not `deploy/`, so always run the
-  full `deploy` before syncing.
-- The app version is unchanged between builds, so Nextcloud's asset cache-buster (`?v=…`) stays the
-  same and the browser serves cached JS/CSS. Hard-reload (Ctrl+Shift+R), or keep DevTools open with
-  “Disable cache”.
+## What plays
 
-The app is **not** bind-mounted: bind-mounting into `/var/www/html/custom_apps/…` makes rootless
-podman pre-create that path owned by root, and NC's installer then aborts with "Cannot write into
-apps directory" because the writable `custom_apps` path isn't writable by `www-data`. So we install
-cleanly first and `podman cp` the app in (`dev/sync.sh`). Only the built assets + PHP are staged
-(`scripts/assemble.sh`) — never `node_modules`.
+**Video** is never converted, so your browser must support the codec. H.264 plays everywhere;
+HEVC, VP9 and AV1 play where your browser and device support them.
 
-Teardown: `podman-compose down` (add `-v` / `podman volume rm matroskaplayer-nc_nextcloud_html` to
-wipe the instance).
+**Audio** your browser supports plays as it is. Other formats are converted in the browser (see
+below): Vorbis, AC-3, FLAC, ALAC, WavPack, TTA and PCM. E-AC-3, DTS and TrueHD are not converted:
+unless your browser plays them itself, the player switches to another audio track or plays the
+video without sound, shows a short notice, and greys the track out in the audio menu.
 
-## Audio transcoding (offline)
+**Subtitles:** ASS/SSA and PGS. Text subtitles (SRT, WebVTT) are listed but can't be shown yet.
 
-Matroska video always plays via in-browser remuxing. Audio codecs the browser can't decode natively
-in the remuxed MP4 (Vorbis, AC-3, E-AC-3, DTS core, …) are transcoded to **AAC-LC** (preferred —
-universal, incl. Safari) or **Opus** with ffmpeg.wasm.
+## Audio conversion is optional
 
-The app **serves an audio-only ffmpeg.wasm core from your own server**: no external requests, works
-offline. It is **LGPL / AGPL-compatible** (all native/BSD codecs, no x264/x265). It decodes
-Vorbis/Opus/FLAC/ALAC/PCM plus AAC-LC, AC-3, E-AC-3 and DTS core, and encodes AAC-LC/Opus. Transcoding
-is on by default; the bundled `ffmpeg/LICENSE` and `ffmpeg/SOURCE.md` (the LGPL source offer) are
-served alongside the core.
+Audio conversion uses [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm). The app ships an
+audio-only build (LGPL) and serves it from your own server, so nothing is loaded from elsewhere. Its
+license and source offer are served alongside it (`ffmpeg/LICENSE`, `ffmpeg/SOURCE.md`).
 
-The core is **not committed** — it is compiled from source using the build recipe that ships inside
-`@matroska-js/player` (installed under `node_modules/@matroska-js/player/ffmpeg-core/`) and copied
-in at deploy time. Build order:
+The converter is entirely optional:
 
-```sh
-npm run build:ffmpeg   # compile the core from @matroska-js/player's recipe (podman/Docker; slow once)
-npm run deploy         # build:app → setup:ffmpeg (copies the core into ffmpeg/) → assemble
+- **Turn it off** under *Administration → MKV Player*. ffmpeg.wasm is then never loaded, and only
+  audio the browser supports itself has sound.
+- **Leave it out of the build** by skipping `npm run build:ffmpeg`. Audio that needs converting then
+  has no sound, and the player says so.
+- **Replace it with your own build**, for example one with more codecs (see below).
+
+### Using your own ffmpeg.wasm build
+
+Under *Administration → MKV Player*, turn on **Use your own ffmpeg.wasm build** and enter the URLs
+of your `ffmpeg-core.js` and `ffmpeg-core.wasm`. The build must be a single-threaded ffmpeg.wasm
+core for `@ffmpeg/ffmpeg` 0.12 that can read Matroska and write fragmented MP4 with AAC or Opus.
+The easiest way to get one is this repo's build script with a profile of your own; see
+[DEVELOPMENT.md](DEVELOPMENT.md#your-own-build).
+
+If the files are on another server, it must allow cross-origin requests (CORS), and each viewer's
+browser then contacts that server. The app permits that origin in its Content Security Policy only
+while the option is on.
+
+## Settings
+
+*Administration → MKV Player*:
+
+| Setting | Default | Notes |
+|---|---|---|
+| Show watermark | on | Small mark in the bottom-right corner of the video |
+| Convert audio the browser can't play | on | See [Audio conversion](#audio-conversion-is-optional) |
+| Show debug status overlay | off | Loading and error messages over the player |
+| Use your own ffmpeg.wasm build | off | Plus the two URLs |
+
+## Privacy
+
+Playback and audio conversion run in the viewer's browser. The file is read through the same
+authenticated requests the Viewer uses. The app makes no external requests, unless an administrator
+loads ffmpeg.wasm from another server.
+
+## `.mka` files
+
+Matroska audio files are not enabled by default, because Nextcloud has no MIME type for `.mka`. To
+enable them, map `mka` to `audio/x-matroska` in `config/mimetypemapping.json`:
+
+```json
+{ "mka": ["audio/x-matroska"] }
 ```
 
-If the core hasn't been built, `deploy` still works but transcoding is disabled until it exists.
+then run `occ maintenance:mimetype:update-db`. This is a video player; audio-only playback works as
+a side effect.
 
-**MLP, DTS-HD and HE-AAC** are not included. To support
-them, build a fuller ffmpeg.wasm yourself (`FFMPEG_PROFILE=full` — see the ffmpeg-core README in
-`@matroska-js/player`) and point the app at it:
-*Administration → MKV Player → **Advanced: load ffmpeg.wasm from an external server*** + the
-core/wasm URLs. ⚠️ That external option makes each viewer's browser contact the third-party host
-(privacy: exposes their IP); it's off by default. The app adds the configured origin to the CSP
-`connect-src` only when it's enabled.
+## Troubleshooting
 
-> **Video is remuxed, not transcoded.** The video track must be one the browser can decode: H.264
-> everywhere; HEVC/H.265, VP9, AV1 only where the browser/OS supports them. Unsupported video won't
-> play — the app cannot convert it.
+- **The video stays black or doesn't start:** your browser probably can't decode the video codec
+  (often HEVC). Check the file's codecs, e.g. with MediaInfo, and try another browser.
+- **No sound, with a notice:** the audio codec isn't converted by the bundled ffmpeg.wasm. Pick
+  another audio track, use a browser that plays it, or use your own ffmpeg.wasm build.
+- **Anything else:** turn on *Show debug status overlay* and look at the browser console (F12).
 
-## Watermark
+## Reporting bugs
 
-The player shows a small watermark in the bottom-right corner of the video. It stays visible but
-fades and lifts above the control bar with the player UI (pure CSS off the skin's control-visibility
-state; no per-frame JS).
-
-## File types
-
-`.mkv` (`video/x-matroska`) works out of the box. `.mka` (Matroska audio) is **not** enabled yet:
-Nextcloud has no default MIME mapping for `.mka` (it detects as `application/octet-stream`) and the
-Viewer matches handlers by MIME only, so an admin would need to map `.mka` → `audio/x-matroska`
-(custom `config/mimetypemapping.json` + `occ maintenance:mimetype:update-db`). The handler already
-registers `audio/x-matroska`, so it will work once that mapping exists — but this is a video player,
-so audio-only playback is just a byproduct.
+Please [open an issue](https://github.com/davidprojekt/matroska-player-nextcloud/issues). If a
+specific file plays wrongly (audio, subtitles, seeking), the cause is often in the player library;
+those issues can also go to [matroska.js](https://github.com/davidprojekt/matroska.js/issues).
 
 ## License
 
-AGPL-3.0-only. © David Schneider.
+AGPL-3.0-only. For other licensing terms, contact licensing@davidschneider.xyz.
+
+The bundled ffmpeg.wasm is licensed under the LGPL; see `ffmpeg/LICENSE` in the built app.
