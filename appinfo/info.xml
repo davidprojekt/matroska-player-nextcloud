@@ -35,7 +35,7 @@ external requests, unless an administrator loads ffmpeg.wasm from another server
 Under Administration → MKV Player, administrators can turn off the small watermark in the corner
 of the video and configure audio conversion.
     ]]></description>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
     <licence>agpl</licence>
     <author>David Schneider</author>
     <namespace>MkvPlayer</namespace>
@@ -44,7 +44,7 @@ of the video and configure audio conversion.
     <bugs>https://github.com/davidprojekt/matroska-player-nextcloud/issues</bugs>
     <repository type="git">https://github.com/davidprojekt/matroska-player-nextcloud.git</repository>
     <dependencies>
-        <nextcloud min-version="29" max-version="34"/>
+        <nextcloud min-version="29" max-version="35"/>
     </dependencies>
     <settings>
         <admin-section>OCA\MkvPlayer\Settings\AdminSection</admin-section>

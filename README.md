@@ -18,7 +18,7 @@ Viewer and adds admin settings.
 
 ## Requirements
 
-- Nextcloud 29 to 34 (developed and tested on 34)
+- Nextcloud 29 to 35 (developed and tested on 35)
 - A browser with Media Source Extensions: current Chrome, Edge, Firefox and Safari on desktop.
   Safari on iPhone does not offer them.
 

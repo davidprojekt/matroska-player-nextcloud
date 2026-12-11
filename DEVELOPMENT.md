@@ -113,7 +113,7 @@ needs them for every conversion.
 
 ```sh
 npm run deploy
-podman-compose up -d   # Nextcloud 34 with SQLite, installs itself on first start (~30 s)
+podman-compose up -d   # Nextcloud 35 with SQLite, installs itself on first start (~30 s)
 bash dev/sync.sh       # copy the staged app into the container and enable it
 # → http://localhost:8080 (admin / admin)
 ```
